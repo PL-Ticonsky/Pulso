@@ -1,0 +1,78 @@
+{
+  "expo": {
+    "name": "Pulso",
+    "slug": "temporizador",
+    "version": "1.2.0",
+    "orientation": "portrait",
+    "icon": "./assets/brand/pulso-icon.png",
+    "scheme": "pulso",
+    "platforms": ["android"],
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "com.ticonsky.pulso",
+      "versionCode": 3,
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/brand/pulso-mark-transparent.png",
+        "monochromeImage": "./assets/brand/pulso-mark-transparent.png"
+      },
+      "predictiveBackGestureEnabled": true,
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "POST_PROMOTED_NOTIFICATIONS",
+        "VIBRATE",
+        "RECEIVE_BOOT_COMPLETED"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/brand/pulso-mark-transparent.png",
+          "color": "#6366F1",
+          "defaultChannel": "pulso-timer"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#000000",
+          "android": {
+            "image": "./assets/brand/pulso-mark-transparent.png",
+            "imageWidth": 76
+          }
+        }
+      ],
+      "expo-sqlite",
+      "expo-localization",
+      "expo-sharing",
+      "expo-document-picker",
+      "expo-asset",
+      [
+        "expo-navigation-bar",
+        {
+          "visibility": "hidden",
+          "barStyle": "light",
+          "enforceContrast": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "3bfc53b3-69ef-45f9-98eb-93aedc2956a3"
+      }
+    },
+    "owner": "ticonskys-team"
+  }
+}

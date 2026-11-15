@@ -1,0 +1,64 @@
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
+index 0d0c20d..82e124d 100644
+--- a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
++++ b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
+@@ -91,6 +91,43 @@ open class ExpoNotificationBuilder(
+     // entire text to be viewed.
+     builder.setStyle(NotificationCompat.BigTextStyle().bigText(content.text))
+ 
++    // Pulso's local timer remains an Expo notification so its existing
++    // TaskManager actions keep using the single transactional SQLite engine.
++    // These opt-in data keys only enrich that notification with native Android
++    // stopwatch behavior; no per-second JavaScript update is involved.
++    content.body?.let { data ->
++      if (data.optBoolean("pulsoChronometer", false)) {
++        val running = data.optBoolean("pulsoChronometerRunning", false)
++        builder.setWhen(data.optLong("pulsoChronometerWhen", System.currentTimeMillis()))
++        builder.setShowWhen(running)
++        builder.setUsesChronometer(running)
++        builder.setChronometerCountDown(false)
++        builder.setOnlyAlertOnce(true)
++        builder.setCategory(Notification.CATEGORY_STOPWATCH)
++
++        when (data.optString("pulsoPrivacy", "full")) {
++          "hidden" -> builder.setVisibility(NotificationCompat.VISIBILITY_SECRET)
++          "generic" -> {
++            builder.setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
++            val publicVersion = NotificationCompat.Builder(context, channelId ?: "pulso-timer")
++              .setSmallIcon(icon)
++              .setContentTitle("Actividad en curso")
++              .setContentText("Pulso está registrando tiempo")
++              .setCategory(Notification.CATEGORY_STOPWATCH)
++              .setOngoing(true)
++              .setOnlyAlertOnce(true)
++              .build()
++            builder.setPublicVersion(publicVersion)
++          }
++          else -> builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
++        }
++
++        if (Build.VERSION.SDK_INT >= 36 && running && data.optBoolean("pulsoRequestPromoted", false)) {
++          builder.setRequestPromotedOngoing(true)
++        }
++      }
++    }
++
+     color?.let { builder.color = it.toInt() }
+     notificationContent.badgeCount?.toInt()?.let { builder.setNumber(it) }
+     notificationContent.categoryId?.let { addActionsToBuilder(builder, it) }
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/managers/AndroidXNotificationsChannelManager.java b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/managers/AndroidXNotificationsChannelManager.java
+index a45668c..3171527 100644
+--- a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/managers/AndroidXNotificationsChannelManager.java
++++ b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/channels/managers/AndroidXNotificationsChannelManager.java
+@@ -143,8 +143,11 @@ public class AndroidXNotificationsChannelManager implements NotificationsChannel
+       return true;
+     }
+     String filename = args.getString(SOUND_KEY);
+     if (filename == null) {
+       return true;
+     }
++    if ("default".equals(filename)) {
++      return true;
++    }
+     return mSoundResolver.resourceExists(filename);
+   }
