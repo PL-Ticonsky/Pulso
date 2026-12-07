@@ -1,5 +1,7 @@
 # Pulso · Registro de tiempo para Android
 
+**Español** · [English](README.en.md) · [简体中文](README.zh-Hans.md)
+
 <img src="assets/brand/pulso-icon.png" width="96" height="96" alt="Icono de Pulso">
 
 Pulso te ayuda a saber en qué empleas tu tiempo. Inicia una sesión por actividad, pausa desde la notificación o el widget y revisa cuánto avanzaste hacia tus metas. El historial se guarda en el teléfono y funciona sin cuenta ni conexión.
